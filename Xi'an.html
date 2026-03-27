@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xi'an Deep Dive: Tourism & Expat Community Analysis</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .hero{background:linear-gradient(135deg,#1e293b 0%,#0f172a 50%,#1a1a2e 100%);padding:60px 24px 40px;text-align:center;border-bottom:2px solid #f59e0b;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(245,158,11,0.08) 0%,transparent 50%);pointer-events:none}
+  .hero h1{font-size:2em;color:#f59e0b;margin-bottom:8px;letter-spacing:-0.5px}
+  .hero .subtitle{color:#94a3b8;font-size:1.05em}
+  .hero .date-badge{display:inline-block;background:rgba(245,158,11,0.15);color:#fbbf24;padding:6px 16px;border-radius:20px;font-size:0.85em;margin-top:16px;border:1px solid rgba(245,158,11,0.3)}
+  .container{max-width:800px;margin:0 auto;padding:24px 20px}
+
+  /* KPI Cards */
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0}
+  .kpi-card{background:linear-gradient(145deg,#1e293b,#1a2332);border-radius:16px;padding:24px 20px;border:1px solid #334155;position:relative;overflow:hidden;transition:transform 0.2s}
+  .kpi-card:hover{transform:translateY(-2px)}
+  .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .kpi-card:nth-child(1)::after{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .kpi-card:nth-child(2)::after{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+  .kpi-card:nth-child(3)::after{background:linear-gradient(90deg,#10b981,#34d399)}
+  .kpi-card:nth-child(4)::after{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+  .kpi-number{font-size:2.2em;font-weight:800;line-height:1.1}
+  .kpi-card:nth-child(1) .kpi-number{color:#f59e0b}
+  .kpi-card:nth-child(2) .kpi-number{color:#60a5fa}
+  .kpi-card:nth-child(3) .kpi-number{color:#34d399}
+  .kpi-card:nth-child(4) .kpi-number{color:#a78bfa}
+  .kpi-label{color:#94a3b8;font-size:0.82em;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .kpi-delta{font-size:0.78em;color:#10b981;margin-top:6px;display:flex;align-items:center;gap:4px}
+
+  /* Section */
+  .section{margin:36px 0}
+  .section-title{font-size:1.3em;color:#f8fafc;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:10px}
+  .section-title .icon{font-size:1.3em}
+
+  /* Bars */
+  .bar-chart{margin:16px 0}
+  .bar-row{margin:10px 0}
+  .bar-label{color:#cbd5e1;font-size:0.9em;margin-bottom:4px;display:flex;justify-content:space-between}
+  .bar-track{background:#1e293b;border-radius:8px;height:28px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:12px;font-size:0.78em;font-weight:600;color:#fff;transition:width 1s ease}
+  .bar-fill.amber{background:linear-gradient(90deg,#f59e0b,#d97706)}
+  .bar-fill.blue{background:linear-gradient(90deg,#3b82f6,#2563eb)}
+  .bar-fill.green{background:linear-gradient(90deg,#10b981,#059669)}
+  .bar-fill.purple{background:linear-gradient(90deg,#8b5cf6,#7c3aed)}
+
+  /* Donut */
+  .donut-container{display:flex;align-items:center;gap:32px;margin:20px 0;flex-wrap:wrap;justify-content:center}
+  .donut{width:180px;height:180px;border-radius:50%;background:conic-gradient(#f59e0b 0deg 90deg,#3b82f6 90deg 180deg,#10b981 180deg 270deg,#8b5cf6 270deg 360deg);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+  .donut::after{content:'';position:absolute;width:110px;height:110px;border-radius:50%;background:#0f172a}
+  .donut-legend{display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:0.88em;color:#cbd5e1}
+  .legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+  /* Info Cards */
+  .info-grid{display:grid;gap:14px}
+  .info-card{background:#1e293b;border-radius:12px;padding:18px 20px;border-left:4px solid;transition:background 0.2s}
+  .info-card:hover{background:#253449}
+  .info-card.gold{border-left-color:#f59e0b}
+  .info-card.blue{border-left-color:#3b82f6}
+  .info-card.green{border-left-color:#10b981}
+  .info-card.purple{border-left-color:#8b5cf6}
+  .info-card h3{color:#f8fafc;font-size:1em;margin-bottom:6px}
+  .info-card p{color:#94a3b8;font-size:0.88em}
+
+  /* Opportunity List */
+  .opp-list{list-style:none;counter-reset:opp}
+  .opp-list li{counter-increment:opp;background:#1e293b;border-radius:12px;padding:18px 20px;margin:10px 0;border-left:4px solid #10b981;display:flex;gap:14px;align-items:flex-start}
+  .opp-list li::before{content:counter(opp);background:linear-gradient(135deg,#10b981,#059669);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85em;flex-shrink:0}
+  .opp-list li h4{color:#f8fafc;font-size:0.95em;margin-bottom:4px}
+  .opp-list li p{color:#94a3b8;font-size:0.84em}
+
+  /* Challenge Tags */
+  .tag-cloud{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+  .tag{background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.25);padding:8px 16px;border-radius:20px;font-size:0.82em;display:flex;align-items:center;gap:6px}
+
+  /* Seasonality */
+  .season-row{display:flex;gap:8px;margin:16px 0}
+  .season{flex:1;text-align:center;padding:16px 8px;border-radius:12px;background:#1e293b;border:1px solid #334155}
+  .season .emoji{font-size:1.6em;display:block;margin-bottom:6px}
+  .season .name{color:#f8fafc;font-size:0.85em;font-weight:600}
+  .season .level{font-size:0.72em;margin-top:4px;padding:3px 8px;border-radius:10px;display:inline-block}
+  .season .high{background:rgba(245,158,11,0.2);color:#fbbf24}
+  .season .med{background:rgba(59,130,246,0.2);color:#93c5fd}
+  .season .low{background:rgba(100,116,139,0.2);color:#94a3b8}
+
+  /* Source pills */
+  .source-list{margin:16px 0}
+  .source-pill{display:flex;align-items:center;gap:10px;background:#1e293b;border-radius:10px;padding:12px 16px;margin:8px 0;border:1px solid #334155;font-size:0.84em;word-break:break-all}
+  .source-pill .src-icon{color:#f59e0b;font-size:1.1em;flex-shrink:0}
+  .source-pill a{color:#60a5fa;text-decoration:none}
+  .source-pill a:hover{text-decoration:underline}
+  .source-pill .src-note{color:#64748b;font-size:0.85em;margin-top:2px}
+
+  /* Verdict */
+  .verdict{background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(59,130,246,0.1));border:1px solid rgba(16,185,129,0.3);border-radius:16px;padding:28px 24px;margin:36px 0;text-align:center}
+  .verdict h2{color:#34d399;font-size:1.3em;margin-bottom:10px}
+  .verdict p{color:#94a3b8;font-size:0.95em;max-width:600px;margin:0 auto}
+
+  /* Footer */
+  .footer{text-align:center;padding:32px 20px;color:#475569;font-size:0.78em;border-top:1px solid #1e293b;margin-top:40px}
+  .footer a{color:#64748b;text-decoration:none}
+
+  /* Steps */
+  .steps{counter-reset:step}
+  .step{counter-increment:step;display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+  .step::before{content:counter(step);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85em;flex-shrink:0}
+  .step-text{color:#cbd5e1;font-size:0.9em;padding-top:4px}
+
+  @media(max-width:500px){
+    .kpi-grid{grid-template-columns:1fr}
+    .hero h1{font-size:1.5em}
+    .donut-container{flex-direction:column;align-items:center}
+    .season-row{flex-wrap:wrap}
+    .season{flex:0 0 calc(50% - 4px)}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🏛️ Xi'an Deep Dive</h1>
+  <div class="subtitle">Tourism & Expat Community Analysis</div>
+  <div class="date-badge">📅 March 27, 2026 · By Hanna (Research Expert)</div>
+</div>
+
+<div class="container">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-number">129K+</div>
+      <div class="kpi-label">Foreign visitors (2024)</div>
+      <div class="kpi-delta">▲ 140% year-over-year</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-number">53K+</div>
+      <div class="kpi-label">Visa-free arrivals</div>
+      <div class="kpi-delta">▲ 800% growth</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-number">2–5K</div>
+      <div class="kpi-label">Western expat residents</div>
+      <div class="kpi-delta">University-centric community</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-number">5</div>
+      <div class="kpi-label">Foreign consulates</div>
+      <div class="kpi-delta">KR · TH · KH · MY · KZ</div>
+    </div>
+  </div>
+
+  <!-- Tourism Growth -->
+  <div class="section">
+    <div class="section-title"><span class="icon">📈</span> Tourism Volume Growth</div>
+    <div class="bar-chart">
+      <div class="bar-row">
+        <div class="bar-label"><span>Foreign entries (Jan–Sep 2023)</span><span>~31K</span></div>
+        <div class="bar-track"><div class="bar-fill amber" style="width:24%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Foreign entries (Jan–Sep 2024)</span><span>80K+</span></div>
+        <div class="bar-track"><div class="bar-fill amber" style="width:62%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Full year 2024</span><span>129K+</span></div>
+        <div class="bar-track"><div class="bar-fill amber" style="width:100%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Visa-free arrivals 2023</span><span>~6K</span></div>
+        <div class="bar-track"><div class="bar-fill blue" style="width:5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span>Visa-free arrivals 2024</span><span>53K+</span></div>
+        <div class="bar-track"><div class="bar-fill blue" style="width:41%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seasonality -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🗓️</span> Seasonality</div>
+    <div class="season-row">
+      <div class="season"><span class="emoji">🌸</span><span class="name">Spring</span><br><span class="level high">PEAK</span></div>
+      <div class="season"><span class="emoji">☀️</span><span class="name">Summer</span><br><span class="level med">MODERATE</span></div>
+      <div class="season"><span class="emoji">🍂</span><span class="name">Autumn</span><br><span class="level high">PEAK</span></div>
+      <div class="season"><span class="emoji">❄️</span><span class="name">Winter</span><br><span class="level low">LOW</span></div>
+    </div>
+    <p style="color:#64748b;font-size:0.82em;text-align:center;margin-top:8px">Peak: April–May & September–October · Avg stay: 2–3 nights</p>
+  </div>
+
+  <!-- Expat Composition Donut -->
+  <div class="section">
+    <div class="section-title"><span class="icon">👥</span> Western Expat Composition</div>
+    <div class="donut-container">
+      <div class="donut"></div>
+      <div class="donut-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span><strong>~500–1,000</strong> Corporate expats (Samsung, Micron, aviation)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span><strong>~200–500</strong> University faculty & researchers</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span><strong>~100–200</strong> International school staff + families</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span><strong>Growing</strong> Digital nomads & long-stay tourists</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Community Character -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🏘️</span> Community Character</div>
+    <div class="info-grid">
+      <div class="info-card gold">
+        <h3>🤝 Close-Knit</h3>
+        <p>Smaller than Chengdu/Shanghai but well-organized. Strong word-of-mouth networks.</p>
+      </div>
+      <div class="info-card blue">
+        <h3>🎓 University-Centered</h3>
+        <p>Xi'an Jiaotong, Northwestern Polytechnical, and others anchor the expat population.</p>
+      </div>
+      <div class="info-card green">
+        <h3>🏛️ Heritage-Driven</h3>
+        <p>Tourism, cultural exchange, and education define the local expat economy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Opportunities -->
+  <div class="section">
+    <div class="section-title"><span class="icon">💡</span> Business Opportunities</div>
+    <ol class="opp-list">
+      <li><div><h4>Niche Historical Tourism</h4><p>Private English-language tours: Terracotta Army, city wall, Silk Road heritage.</p></div></li>
+      <li><div><h4>Cultural Experience Workshops</h4><p>Calligraphy, dumpling-making, Tang-dynasty costume photography.</p></div></li>
+      <li><div><h4>Expat-Focused Services</h4><p>Western-style B&B, grocery delivery, relocation assistance.</p></div></li>
+      <li><div><h4>Cross-Border E-Commerce</h4><p>Terracotta miniatures, silk products to overseas buyers.</p></div></li>
+    </ol>
+  </div>
+
+  <!-- Challenges -->
+  <div class="section">
+    <div class="section-title"><span class="icon">⚠️</span> Challenges</div>
+    <div class="tag-cloud">
+      <span class="tag">❄️ Winter off-season</span>
+      <span class="tag">🗣️ Limited English-speaking workforce</span>
+      <span class="tag">📋 Slow foreign biz registration (2–3 months)</span>
+      <span class="tag">🏆 Competitive local tour operators</span>
+    </div>
+  </div>
+
+  <!-- Sources -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🔗</span> Key Sources</div>
+    <div class="source-list">
+      <div class="source-pill"><span class="src-icon">📰</span><div><a href="http://m.cnwest.com/sxxw/a/2024/12/20/22916981.html">m.cnwest.com</a> – 129K+ foreigners via Xi'an port (2024)<div class="src-note">140% YoY growth, 53K visa-free arrivals</div></div></div>
+      <div class="source-pill"><span class="src-icon">📰</span><div><a href="https://news.qq.com/rain/a/20241105A00O5P00">news.qq.com</a> – 80K+ foreign entries Jan–Sep 2024<div class="src-note">2.6× increase over same period prior year</div></div></div>
+      <div class="source-pill"><span class="src-icon">📰</span><div><a href="http://www.cnwest.com/tszx/a/2025/01/09/22942679.html">cnwest.com</a> – 300K+ foreign entries Shaanxi province (2024)<div class="src-note">Xi'an is the main port for the province</div></div></div>
+      <div class="source-pill"><span class="src-icon">🏫</span><div><a href="https://www.hanlin.com/archives/246838">hanlin.com</a> – 3 foreign-children schools in Xi'an</div></div>
+      <div class="source-pill"><span class="src-icon">💬</span><div><a href="https://www.reddit.com/r/China/comments/1h4trz7/expat_living_in_xian/">reddit.com</a> – First-hand expat accounts</div></div>
+    </div>
+  </div>
+
+  <!-- Verdict -->
+  <div class="verdict">
+    <h2>📊 Verdict</h2>
+    <p>Xi'an presents a viable, if modest, market for a family-run tourism business. ~130K annual inbound foreigners can support a niche operation. The expat community is small but established — ideal for initial clientele and networking.</p>
+  </div>
+
+  <!-- Next Steps -->
+  <div class="section">
+    <div class="section-title"><span class="icon">🚀</span> Next Steps</div>
+    <div class="step"><div class="step-text">Verify numbers via source links (especially bot-blocked official sites)</div></div>
+    <div class="step"><div class="step-text">Join Xi'an expat WeChat & Facebook groups to gauge community needs</div></div>
+    <div class="step"><div class="step-text">Contact Xi'an Jiaotong University for scholarship application timeline</div></div>
+    <div class="step"><div class="step-text">Plan a reconnaissance trip to assess the local business landscape</div></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Research conducted by Hanna · March 27, 2026 · ~2 hours deep-dive<br>
+  All available public data compiled; gaps noted for manual verification.
+</div>
+
+</body>
+</html>
